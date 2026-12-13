@@ -1,0 +1,73 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>December dealer promo</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600&family=Barlow+Condensed:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#10242a;--teal:#0d4a52;--paper:#f7f9f9;--yellow:#ffd23f;--line:#d3dee0}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px Barlow,Arial,sans-serif;padding-bottom:90px}
+header{background:var(--teal);color:#fff;padding:36px 20px}header>div,main{max-width:860px;margin:auto}
+h1,h2,.big{font-family:'Barlow Condensed',sans-serif}h1{font-size:clamp(40px,9vw,76px);line-height:1;margin:0 0 10px}
+main{padding:0 20px}h2{font-size:32px;border-bottom:4px solid var(--ink);margin:36px 0 0;padding-bottom:4px}
+.rule{margin:8px 0;color:#49636a}
+.row{display:grid;grid-template-columns:1fr auto 76px;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.row b{display:block}small{color:#5b7278}
+.big{font-size:28px;background:var(--yellow);padding:0 8px;white-space:nowrap;text-align:center}
+input,textarea{font:inherit;width:100%;padding:10px;border:1px solid #8aa3a9;border-radius:4px;background:#fff}
+label{display:block;margin-top:10px;font-weight:600}
+button{font:600 17px Barlow,sans-serif;background:var(--yellow);color:var(--ink);border:0;border-radius:4px;padding:14px 24px;cursor:pointer}
+button:disabled{opacity:.5}
+footer{position:fixed;bottom:0;left:0;right:0;background:var(--ink);color:#fff;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+#msg{font-weight:600;margin:16px 0}
+</style></head><body>
+<header><div><h1>December dealer promo</h1>Order FSP, Deepcool, TRYX and Voicsky in one go. Valid 14 to 31 December 2026, subject to stock.</div></header>
+<main><form id="f"><div id="list"></div>
+<h2>Your details</h2>
+<label>Company name<input name="company" required></label>
+<label>Contact person<input name="contact" required></label>
+<label>Phone<input name="phone" type="tel" required></label>
+<label>Colours or notes<textarea name="notes" rows="3"></textarea></label>
+<p id="msg" role="status"></p></form></main>
+<footer><span id="total">No items yet</span><button id="send" form="f">Place order</button></footer>
+<script>
+// PASTE YOUR APPS SCRIPT WEB APP LINK HERE
+const SHEET_URL="PASTE_LINK";
+// [category, name, sku, DP, promo, MOQ10 price, SRP]  0 = not shown
+const SOUTH=[
+["PC case","FSP S120-B M-ATX tower, 1 fan","4711498482020",64,60,56,98],
+["PC case","Deepcool CH160 Plus","R-CH160-BKNGM0-G",189,175,160,0],
+["PC case","Deepcool CH260 wood, white","R-CH260-WHNWM0-G-1",249,235,225,319],
+["PSU","Deepcool PFX 500W Bronze","R-PF500X-HD0B-JGUK",149,135,125,189],
+["PSU","FSP VIC WD 650W 80+ White","POA6500403",145,138,132,169],
+["PSU","FSP VIC 750BD ATX3.1 Bronze","POA7500203",205,195,185,249],
+["Air cooler","Deepcool AK400, black","R-AK400-BKNNMN-G-1",82,78,75,108],
+["Air cooler","Deepcool AG620 WH ARGB V2","R-AG620-WHAMMN-GJD",182,175,170,219],
+["Air cooler","Deepcool AS500 Plus","R-AS500-BKNLMP-G",139,130,120,199],
+["Liquid cooler","Deepcool LE520, black","R-LE520-BKAMMN-G-1",155,140,130,199],
+["Liquid cooler","TRYX Panorama SE 240, white","L-P240L-AM2M-G0W",0,0,0,0],
+["Liquid cooler","TRYX Panorama SE 360, black","L-P360L-AM3M-G0K",0,0,0,0]];
+// Voicsky: [name, DP, promo, SRP]
+const MINE=[["Pulse 75",129,119,169],["Pulse 96",140,129,189],["Echo 75",169,155,219],["Echo 96",179,165,239],["Apex 75 Aluminium",247,232,299]];
+const items=[...SOUTH.map(a=>({g:"south",brand:a[1].split(" ")[0],cat:a[0],name:a[1],sku:a[2],dp:a[3],p:a[4],p10:a[5],srp:a[6]})),
+ ...MINE.map(a=>({g:"mine",brand:"Voicsky",cat:"Keyboard",name:"Voicsky "+a[0],sku:a[0],dp:a[1],p:a[2],srp:a[3]}))];
+const rm=n=>"RM"+n.toLocaleString();
+const heads={south:["FSP, Deepcool and TRYX","Lower price when you buy 10 or more of the same item."],mine:["Voicsky keyboards","Mix any 10 or more keyboards for the promo price. Under 10 is normal dealer price."]};
+list.innerHTML=Object.keys(heads).map(g=>`<h2>${heads[g][0]}</h2><p class="rule">${heads[g][1]}</p>`+items.map((x,i)=>x.g!==g?"":`<div class="row"><div><b>${x.name}</b><small>${x.cat}${x.srp?", retail "+rm(x.srp):""}${x.g=="mine"?", normal "+rm(x.dp):x.p10?", 10+ at "+rm(x.p10):""}</small></div><span class="big">${x.p?rm(x.p):"Ask us"}</span><input type="number" min="0" max="999" step="1" inputmode="numeric" data-i="${i}" aria-label="Quantity of ${x.name}" placeholder="Qty"></div>`).join("")).join("");
+function cart(){
+ const c=[...document.querySelectorAll("[data-i]")].map(e=>({...items[e.dataset.i],qty:Math.max(0,parseInt(e.value)||0)})).filter(x=>x.qty);
+ const kb=c.reduce((s,x)=>s+(x.g=="mine"?x.qty:0),0);
+ c.forEach(x=>x.price=x.g=="mine"?(kb>=10?x.p:x.dp):(x.qty>=10&&x.p10?x.p10:x.p));
+ return c;
+}
+function update(){const c=cart(),t=c.reduce((s,x)=>s+x.qty*x.price,0),kb=c.reduce((s,x)=>s+(x.g=="mine"?x.qty:0),0);
+ total.textContent=c.length?rm(t)+(c.some(x=>!x.price)?" + items to be quoted":"")+(kb&&kb<10?`. Add ${10-kb} keyboards for promo price`:""):"No items yet";}
+let id=null;
+f.addEventListener("input",()=>{id=null;update()});
+f.onsubmit=async e=>{e.preventDefault();const c=cart();
+ if(!c.length){msg.textContent="Enter a quantity for at least one item.";return}
+ id=id||"ORD-"+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,5).toUpperCase();
+ const customer=Object.fromEntries(new FormData(f));send.disabled=true;msg.textContent="Sending your order…";
+ try{const r=await fetch(SHEET_URL,{method:"POST",body:JSON.stringify({id,customer,lines:c})});
+   if(!(await r.json()).ok)throw 0;
+  msg.textContent=`Order placed. Your reference is ${id}. We will confirm stock and price with you.`;
+  f.querySelectorAll("input,textarea").forEach(x=>x.disabled=true);total.textContent="Order "+id;send.textContent="New order";send.disabled=false;send.type="button";send.onclick=()=>location.reload();
+ }catch(err){msg.textContent="Your order did not send. Check your connection and press Place order again.";send.disabled=false}
+};
+</script></body></html>
